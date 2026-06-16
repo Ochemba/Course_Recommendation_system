@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Course Recommender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+</head>
+<body style="margin:0; padding:0; min-height:100vh; background:#0d0d0d; font-family:'Inter', sans-serif; color:#e8e8e8;">
+
+  <!-- Header -->
+  <header style="padding:32px 48px 0; display:flex; align-items:center; gap:10px;">
+    <div style="width:8px; height:8px; border-radius:50%; background:#c8f135;"></div>
+    <span style="font-size:13px; letter-spacing:0.12em; text-transform:uppercase; color:#888; font-weight:500;">CourseMatch</span>
+  </header>
+
+  <!-- Hero -->
+  <section style="max-width:760px; margin:72px auto 0; padding:0 24px; text-align:center;">
+    <p style="font-size:12px; letter-spacing:0.18em; text-transform:uppercase; color:#c8f135; margin:0 0 20px; font-weight:500;">AI-powered discovery</p>
+    <h1 style="font-family:'Syne', sans-serif; font-size:clamp(36px,6vw,64px); font-weight:800; line-height:1.05; margin:0 0 20px; color:#f0f0f0; letter-spacing:-0.02em;">
+      Find your next<br/>
+      <span style="color:#c8f135;">course.</span>
+    </h1>
+    <p style="font-size:16px; color:#888; line-height:1.6; margin:0 0 52px;">
+      Pick a course you've taken or loved, and we'll surface six you'll want to take next.
+    </p>
+
+    <!-- Form -->
+    <form method="POST" action="/" style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+      <div style="position:relative; width:100%; max-width:520px;">
+        <select
+          name="course_name"
+          required
+          style="
+            width:100%;
+            padding:16px 48px 16px 20px;
+            background:#1a1a1a;
+            border:1.5px solid #2a2a2a;
+            border-radius:10px;
+            color:#e8e8e8;
+            font-size:15px;
+            font-family:'Inter', sans-serif;
+            appearance:none;
+            -webkit-appearance:none;
+            cursor:pointer;
+            outline:none;
+            transition:border-color 0.2s;
+            box-sizing:border-box;
+          "
+          onfocus="this.style.borderColor='#c8f135'"
+          onblur="this.style.borderColor='#2a2a2a'"
+        >
+          <option value="" disabled {% if not selected_course %}selected{% endif %} style="color:#555;">
+            Select a course…
+          </option>
+          {% for course in courses %}
+          <option value="{{ course }}" {% if course == selected_course %}selected{% endif %}>
+            {{ course }}
+          </option>
+          {% endfor %}
+        </select>
+        <!-- Chevron -->
+        <svg style="position:absolute; right:16px; top:50%; transform:translateY(-50%); pointer-events:none;" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <button
+        type="submit"
+        style="
+          padding:15px 40px;
+          background:#c8f135;
+          color:#0d0d0d;
+          border:none;
+          border-radius:10px;
+          font-size:15px;
+          font-weight:600;
+          font-family:'Inter', sans-serif;
+          cursor:pointer;
+          letter-spacing:0.02em;
+          transition:opacity 0.15s, transform 0.1s;
+        "
+        onmouseover="this.style.opacity='0.88'"
+        onmouseout="this.style.opacity='1'"
+        onmousedown="this.style.transform='scale(0.97)'"
+        onmouseup="this.style.transform='scale(1)'"
+      >
+        Recommend →
+      </button>
+    </form>
+  </section>
+
+  <!-- Results -->
+  {% if recommendations %}
+  <section style="max-width:900px; margin:72px auto 80px; padding:0 24px;">
+
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:32px;">
+      <div style="height:1px; flex:1; background:#1e1e1e;"></div>
+      <p style="margin:0; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:#555; white-space:nowrap;">
+        Because you picked <strong style="color:#c8f135; font-weight:600;">{{ selected_course }}</strong>
+      </p>
+      <div style="height:1px; flex:1; background:#1e1e1e;"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px;">
+      {% for course in recommendations %}
+      <a
+        href="{{ course.url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="
+          display:block;
+          text-decoration:none;
+          background:#141414;
+          border:1.5px solid #222;
+          border-radius:12px;
+          padding:24px;
+          transition:border-color 0.2s, transform 0.15s;
+          position:relative;
+          overflow:hidden;
+        "
+        onmouseover="this.style.borderColor='#c8f135'; this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='#222'; this.style.transform='translateY(0)'"
+      >
+        <!-- Index badge -->
+        <span style="font-family:'Syne', sans-serif; font-size:11px; color:#333; font-weight:700; letter-spacing:0.1em;">
+          0{{ loop.index }}
+        </span>
+
+        <p style="margin:12px 0 16px; font-size:15px; font-weight:500; color:#e8e8e8; line-height:1.4;">
+          {{ course.name }}
+        </p>
+
+        <span style="font-size:12px; color:#c8f135; letter-spacing:0.06em;">
+          View course →
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% elif selected_course %}
+  <!-- No results state -->
+  <section style="max-width:480px; margin:72px auto 80px; padding:0 24px; text-align:center;">
+    <div style="width:48px; height:48px; border-radius:50%; background:#1a1a1a; border:1.5px solid #2a2a2a; margin:0 auto 20px; display:flex; align-items:center; justify-content:center;">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="8" stroke="#555" stroke-width="1.5"/>
+        <path d="M10 6v4M10 13v1" stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p style="font-size:16px; color:#888; margin:0;">No recommendations found for this course.</p>
+  </section>
+  {% endif %}
+
+</body>
+</html>
